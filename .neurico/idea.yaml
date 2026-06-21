@@ -1,0 +1,20 @@
+idea:
+  title: Does the ICL-finetuning gap close with scale?
+  domain: artificial_intelligence
+  hypothesis: 'Investigate whether the performance gap between in-context learning
+    (ICL) and finetuning diminishes as model scale increases.
+
+    '
+  background:
+    description: 'Does the ICL-finetuning gap close with scale?
+
+      '
+  metadata:
+    author: Ari Holtzman
+    source: IdeaHub
+    source_url: https://hypogenic.ai/ideahub/idea/QtvAYsIMg0xcHrF7oQln
+    idea_id: does_the_icl_finetuning_gap_cl_20260621_213948_d475bb7b
+    created_at: '2026-06-21T21:39:48.190716'
+    status: submitted
+    github_repo_name: icl-finetune-gap-0331-claude
+    github_repo_url: https://github.com/Hypogenic-AI/icl-finetune-gap-0331-claude
