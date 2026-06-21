@@ -1,0 +1,31 @@
+{
+  "model": "EleutherAI/pythia-70m",
+  "short": "pythia-70m",
+  "task": "sst2",
+  "seed": 0,
+  "n_classes": 2,
+  "n_shot_icl": 16,
+  "n_ft_matched": 16,
+  "n_ft_large": 256,
+  "eval_n": 350,
+  "kind": "classification",
+  "arms": {
+    "icl": {
+      "acc": 0.5,
+      "macro_f1": 0.3333333333333333
+    },
+    "ft_matched": {
+      "acc": 0.5085714285714286,
+      "macro_f1": 0.3521029747298635,
+      "final_loss": 2.551326274871826
+    },
+    "ft_large": {
+      "acc": 0.5057142857142857,
+      "macro_f1": 0.3507329051351612,
+      "final_loss": 0.7180227637290955
+    }
+  },
+  "runtime_sec": 18.5,
+  "gap_matched": -0.008571428571428563,
+  "gap_large": -0.005714285714285672
+}

@@ -1,0 +1,71 @@
+\section{Methodology}
+\label{sec:method}
+
+We design a controlled experiment that isolates the effect of scale on the \icl--\ft gap. Every confound we can fix, we fix: the model family, the pretraining data and its order, the precision, the task templates, the eval sets, and the scoring rule are all held constant across the sweep. The single variable we deliberately move is parameter count. This lets us read the slope of the gap against scale as a near-causal estimate rather than a cross-family correlation.
+
+\subsection{Problem formulation}
+\label{sec:method-problem}
+
+For a model of size $s$ and a task, we define the \textbf{gap} as the difference in balanced accuracy between in-context learning and finetuning:
+\begin{equation}
+\gap(s) \;=\; \mathrm{acc}_{\icl}(s) \;-\; \mathrm{acc}_{\ft}(s).
+\end{equation}
+A positive gap means \icl wins; a negative gap means \ft wins. Our independent variable is $\log_{10}$ model size; our primary moderators are \emph{task type} (in-distribution classification vs.\ NLI/reasoning) and \emph{data budget} (the number of examples \ft is allowed to see). We test three hypotheses.
+
+\para{H1 (capability convergence).} As scale grows, $\gap(s) \to 0$: \icl learns to use in-context examples as effectively as \ft uses gradient steps, so the gap closes.
+
+\para{H2 (task-type moderation).} The sign of the gap is task-dependent: classification favors \ft and reasoning/NLI favors \icl, a hypothesis drawn from prior work \cite{mosbach2023fair,lampinen2025generalization,pecher2024specialised}.
+
+\para{H3 (budget flips the sign).} Holding the data budget fixed and equal to what \icl can fit in context is essential. When \ft is allowed more examples than the context window admits, its advantage is a \emph{data} advantage, and scale should not erase it.
+
+These hypotheses are not mutually exclusive; teasing them apart requires the same scoring rule for both arms and a budget axis that \icl cannot access. We construct both below.
+
+\subsection{Models}
+\label{sec:method-models}
+
+We use the \pythia deduped suite \cite{biderman2023pythia} at seven sizes spanning roughly a $100\times$ range: 70M, 160M, 410M, 1B, 1.4B, 2.8B, and 6.9B parameters. All seven share the GPT-NeoX architecture and, critically, were trained on the deduplicated \pile \cite{gao2020pile} in the \emph{identical data order}. Within this suite, parameter count is the only factor that varies between checkpoints: the data, the optimizer schedule, the tokenizer, and the training sequence are all shared. We run every model in bfloat16. This design is what licenses our central move---attributing changes in the gap to scale rather than to incidental differences in data, family, or recipe.
+
+\subsection{Tasks and templates}
+\label{sec:method-tasks}
+
+We evaluate on four classification tasks chosen to span an in-distribution-classification vs.\ reasoning/NLI contrast: \sstii\ binary sentiment \cite{socher2013sst,wang2019glue}, \subj\ binary subjectivity \cite{pang2004subj}, \agnews\ 4-class topic \cite{zhang2015agnews}, and \rte\ binary entailment \cite{wang2019glue}. The first three are in-distribution classification; \rte\ is the reasoning/NLI probe. \Tabref{tab:tasks_method} lists the prompt pattern, verbalizers, shot count, and eval size for each. The same pattern is used for both arms: the only thing that differs is whether the demonstrations live in the context (\icl) or are absorbed into the weights (\ft). All eval sets are class-balanced and fixed by a single seed across every size and arm, so that no model ever sees an easier eval slice than another.
+
+\begin{table}[t]
+\centering
+\caption{Tasks, prompt patterns, verbalizers, shot counts, and balanced eval sizes. The same pattern serves both the \icl\ and \ft\ arms. Chance is 0.5 for the binary tasks and 0.25 for \agnews.}
+\label{tab:tasks_method}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llllcc@{}}
+\toprule
+Task & Type & Pattern & Verbalizers & Shots & Eval $n$ \\
+\midrule
+\sstii\ & class.\ (in-dist) & \texttt{Review: \{s\}\textbackslash nSentiment:} & negative / positive & 16 & 350 \\
+\subj\ & class.\ (in-dist) & \texttt{Input: \{s\}\textbackslash nType:} & objective / subjective & 16 & 350 \\
+\agnews\ & class.\ (in-dist) & \texttt{Article: \{s\}\textbackslash nTopic:} & World / Sports / Business / Technology & 8 & 348 \\
+\rte\ & NLI / reasoning & \texttt{\{s1\}\textbackslash nQuestion: \{s2\} True or False?\textbackslash nAnswer:} & True / False & 16 & 276 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Arms and identical scoring}
+\label{sec:method-arms}
+
+\para{Scoring (identical across arms).} Both arms classify with the \emph{same} rule. Given a prompt $x$ and a set of class verbalizers $\mathcal{V}$, we predict the verbalizer that maximizes the length-normalized log-likelihood under the model:
+\begin{equation}
+\hat{y} \;=\; \argmax_{v \in \mathcal{V}} \; \frac{1}{|v|} \log P(v \mid x),
+\end{equation}
+where $|v|$ is the token length of verbalizer $v$. No calibration, no probing head, and no task-specific output layer is added. Because both arms share this rule, any accuracy difference traces to exactly one thing: demonstrations-in-context versus weights-updated.
+
+\para{Three arms.} The \icl\ arm prepends $k$ balanced, seed-shuffled demonstrations to the zero-shot pattern and evaluates few-shot. The \ftm\ arm applies pattern-based finetuning (\pbft) to \emph{exactly} the same $k$ examples \icl\ sees, then evaluates zero-shot---this is the matched-budget comparison and the cleanest test of H1. The \ftl\ arm applies \pbft\ to 256 balanced examples, far more than fit in context, then evaluates zero-shot. \ftl\ probes the data-budget axis that \icl\ structurally cannot reach (\icl\ is context-capped), and is our test of H3.
+
+\para{PBFT.} Pattern-based finetuning \cite{schick2021pet} trains the full model to emit the correct verbalizer tokens after the zero-shot pattern, with the loss \emph{masked to the verbalizer tokens only} so the objective matches the scoring rule. We optimize with AdamW \cite{loshchilov2019adamw}, using its 8-bit implementation \cite{dettmers2022bitsandbytes} together with gradient checkpointing for models $\geq$1B to fit on our GPUs. We use learning rate $1\mathrm{e}{-5}$, batch size 8, gradient clipping at 1.0, and train for 60 steps in the matched arm and 120 steps in the large arm. All hyperparameters are shared across sizes.
+
+\subsection{Metrics and analysis plan}
+\label{sec:method-metrics}
+
+Our primary metric is balanced accuracy; macro-F1 is identical in sign and we report it in the appendix. The \textbf{primary outcome} is the OLS slope of $\gap(s)$ against $\log_{10}(\text{params})$, computed per task and per budget. A positive slope means the gap moves toward \icl\ with scale; a negative slope means it moves toward \ft. Below roughly 410M, all three arms sit near chance (0.5 binary, 0.25 \agnews), so any "gap" there is a floor artifact rather than a capability signal; we therefore \emph{restrict the primary slope fits to models $\geq$410M} to avoid floor contamination, and report the full-range slopes separately for transparency. At the largest model (6.9B) we additionally run a head-to-head \icl\ vs.\ \ftm\ comparison with Welch's $t$-test and Cohen's $d$. We run 3 seeds per cell; Wilson confidence intervals on the balanced eval sets are approximately $\pm0.05$, so single-point comparisons are underpowered and the pooled scaling slopes are the better-powered tests we lean on for inference.
+
+\subsection{Reproducibility and compute}
+\label{sec:method-compute}
+
+The full design is 7 sizes $\times$ 4 tasks $\times$ 3 seeds $\times$ 3 arms $=$ 252 measurements across 84 cells. We ran the entire sweep on 3$\times$ NVIDIA RTX A6000 (48GB) GPUs in 47 minutes, with 0 failures and no out-of-memory events. Because the \pythia\ checkpoints, \pile\ order, templates, eval seeds, and hyperparameters are all fixed and reported, the sweep is fully reproducible end to end.

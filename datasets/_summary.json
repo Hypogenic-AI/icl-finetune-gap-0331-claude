@@ -1,0 +1,28 @@
+{
+  "sst2": {
+    "splits": {
+      "train": 67349,
+      "validation": 872,
+      "test": 1821
+    },
+    "features": "{'sentence': Value('string'), 'label': ClassLabel(names=['negative', 'positive']), 'idx': Value('int32')}"
+  },
+  "rte": {
+    "splits": {
+      "train": 2490,
+      "validation": 277,
+      "test": 3000
+    },
+    "features": "{'sentence1': Value('string'), 'sentence2': Value('string'), 'label': ClassLabel(names=['entailment', 'not_entailment']), 'idx': Value('int32')}"
+  },
+  "ag_news": {
+    "splits": {
+      "train": 120000,
+      "test": 7600
+    },
+    "features": "{'text': Value('string'), 'label': ClassLabel(names=['World', 'Sports', 'Business', 'Sci/Tech'])}"
+  },
+  "trec": {
+    "error": "Dataset scripts are no longer supported, but found trec.py"
+  }
+}

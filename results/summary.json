@@ -1,0 +1,147 @@
+{
+  "slopes": [
+    {
+      "task": "ag_news",
+      "kind": "classification",
+      "metric": "gap_matched",
+      "slope": 0.11876399267761442,
+      "intercept": -1.1388926836896962,
+      "r2": 0.41468791213624523,
+      "p_value": 0.0016311178354119378,
+      "stderr": 0.032369876883959335,
+      "gap_at_largest_mean": 0.05363984674329503,
+      "gap_at_largest_std": 0.03638586190272526,
+      "n_points": 21
+    },
+    {
+      "task": "rte",
+      "kind": "nli",
+      "metric": "gap_matched",
+      "slope": -0.010215907129852712,
+      "intercept": 0.07394587173449434,
+      "r2": 0.023383459945416338,
+      "p_value": 0.508130543941015,
+      "stderr": 0.015146342991639548,
+      "gap_at_largest_mean": -0.03610108303249093,
+      "gap_at_largest_std": 0.08200589669025667,
+      "n_points": 21
+    },
+    {
+      "task": "sst2",
+      "kind": "classification",
+      "metric": "gap_matched",
+      "slope": 0.026739427922038067,
+      "intercept": -0.27869112745173624,
+      "r2": 0.03921336200546148,
+      "p_value": 0.3895358582299284,
+      "stderr": 0.03036489257104944,
+      "gap_at_largest_mean": 0.03428571428571425,
+      "gap_at_largest_std": 0.0653405521487387,
+      "n_points": 21
+    },
+    {
+      "task": "subj",
+      "kind": "classification",
+      "metric": "gap_matched",
+      "slope": -0.0823945922797489,
+      "intercept": 0.5794601577340905,
+      "r2": 0.17910297484133705,
+      "p_value": 0.055932496738545744,
+      "stderr": 0.04046828964910895,
+      "gap_at_largest_mean": -0.14285714285714282,
+      "gap_at_largest_std": 0.09963197585235825,
+      "n_points": 21
+    },
+    {
+      "task": "ag_news",
+      "kind": "classification",
+      "metric": "gap_large",
+      "slope": 0.023359224047783626,
+      "intercept": -0.3588247915852639,
+      "r2": 0.02492027142177613,
+      "p_value": 0.49434123173140776,
+      "stderr": 0.03352164260619445,
+      "gap_at_largest_mean": -0.12739463601532566,
+      "gap_at_largest_std": 0.08886390684746336,
+      "n_points": 21
+    },
+    {
+      "task": "rte",
+      "kind": "nli",
+      "metric": "gap_large",
+      "slope": -0.07941356962496349,
+      "intercept": 0.6210689856013728,
+      "r2": 0.6431598717148934,
+      "p_value": 1.2312119986851169e-05,
+      "stderr": 0.013570482549165076,
+      "gap_at_largest_mean": -0.16004813477737667,
+      "gap_at_largest_std": 0.04184197027849272,
+      "n_points": 21
+    },
+    {
+      "task": "sst2",
+      "kind": "classification",
+      "metric": "gap_large",
+      "slope": -0.0019439045982456583,
+      "intercept": -0.07595369626719217,
+      "r2": 0.00013746946624297897,
+      "p_value": 0.9597710148638589,
+      "stderr": 0.038033401687616146,
+      "gap_at_largest_mean": -0.018095238095238164,
+      "gap_at_largest_std": 0.01189523428266359,
+      "n_points": 21
+    },
+    {
+      "task": "subj",
+      "kind": "classification",
+      "metric": "gap_large",
+      "slope": -0.120089513232727,
+      "intercept": 0.8449928470703632,
+      "r2": 0.28191150094729556,
+      "p_value": 0.01326594629156485,
+      "stderr": 0.04397044618781563,
+      "gap_at_largest_mean": -0.24095238095238095,
+      "gap_at_largest_std": 0.10726025314515107,
+      "n_points": 21
+    }
+  ],
+  "largest_model_significance": [
+    {
+      "task": "sst2",
+      "icl_mean": 0.9219047619047619,
+      "ft_matched_mean": 0.8876190476190476,
+      "ft_large_mean": 0.9400000000000001,
+      "t_icl_vs_ftm": 1.139560088099252,
+      "p_icl_vs_ftm": 0.34943600475557146,
+      "cohens_d": 0.9304469156947375
+    },
+    {
+      "task": "subj",
+      "icl_mean": 0.7142857142857143,
+      "ft_matched_mean": 0.8571428571428571,
+      "ft_large_mean": 0.9552380952380952,
+      "t_icl_vs_ftm": -2.21114871005823,
+      "p_icl_vs_ftm": 0.14324756853882478,
+      "cohens_d": -1.805395361685297
+    },
+    {
+      "task": "ag_news",
+      "icl_mean": 0.764367816091954,
+      "ft_matched_mean": 0.710727969348659,
+      "ft_large_mean": 0.8917624521072797,
+      "t_icl_vs_ftm": 0.8542900540172714,
+      "p_icl_vs_ftm": 0.44136262055115844,
+      "cohens_d": 0.6975249082256644
+    },
+    {
+      "task": "rte",
+      "icl_mean": 0.542719614921781,
+      "ft_matched_mean": 0.5788206979542719,
+      "ft_large_mean": 0.7027677496991577,
+      "t_icl_vs_ftm": -0.8000711205939967,
+      "p_icl_vs_ftm": 0.5062670910055284,
+      "cohens_d": -0.6532553344640126
+    }
+  ],
+  "n_cells": 84
+}

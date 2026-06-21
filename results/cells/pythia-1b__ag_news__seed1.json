@@ -1,0 +1,31 @@
+{
+  "model": "EleutherAI/pythia-1b",
+  "short": "pythia-1b",
+  "task": "ag_news",
+  "seed": 1,
+  "n_classes": 4,
+  "n_shot_icl": 8,
+  "n_ft_matched": 8,
+  "n_ft_large": 256,
+  "eval_n": 348,
+  "kind": "classification",
+  "arms": {
+    "icl": {
+      "acc": 0.7586206896551724,
+      "macro_f1": 0.7523699572072164
+    },
+    "ft_matched": {
+      "acc": 0.7873563218390804,
+      "macro_f1": 0.7830198789562673,
+      "final_loss": 3.0099823561613448e-05
+    },
+    "ft_large": {
+      "acc": 0.8879310344827587,
+      "macro_f1": 0.887902739390445,
+      "final_loss": 0.0027264177333563566
+    }
+  },
+  "runtime_sec": 57.9,
+  "gap_matched": -0.028735632183908066,
+  "gap_large": -0.1293103448275863
+}

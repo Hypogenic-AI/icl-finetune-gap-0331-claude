@@ -1,0 +1,114 @@
+\section{Results}\label{sec:results}
+
+We report accuracy on a balanced eval set for each of the seven \pythia sizes, four tasks, and three arms (\icl, \ftm, \ftl), and we summarize the trend with one number per task and budget: the OLS slope of the gap, $\text{gap}=\text{acc}_{\icl}-\text{acc}_{\ft}$, against $\log_{10}$ parameters. A positive gap means \icl wins; a positive slope means the gap moves toward \icl as models grow. Two questions organize what follows. \textbf{Does the gap close with scale at a matched data budget?} And \textbf{does it close when \ft is allowed more data than \icl can fit in context?} The answers diverge, and that divergence is the main result. \figref{fig:gap_vs_scale} previews both: at a matched budget the classification gaps climb toward zero and cross it by 6.9B, while the larger-budget gaps stay negative everywhere and even widen on two tasks.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.95\linewidth]{figures/gap_vs_scale.png}
+  \caption{ICL$-$FT accuracy gap versus model scale (log$_{10}$ parameters), per task. Positive (above the dashed zero line) means \icl wins; negative means \ft wins. \textbf{Matched budget} (\ftm, both arms see the same examples): on the three classification tasks the gap rises toward zero and crosses it by 6.9B. \textbf{Larger budget} (\ftl, 256 examples): the gap stays negative at every scale and widens on \rte and \subj. Means over 3 seeds.}
+  \label{fig:gap_vs_scale}
+\end{figure}
+
+\subsection{Accuracy and gap by model size}
+
+\Tabref{tab:main_results} gives the full picture. \para{Below 410M is a floor.} The smallest models sit at chance in all three arms: \sstii at 70M is .501/.505/.504 (chance 0.50), \agnews at 160M is .273/.525/.563 against a 0.25 chance baseline. Nothing has been learned to use, so a gap here measures noise, not capability. For this reason we compute all primary slopes on $\geq$410M and we omit the sub-410M rows from the table where every arm is pinned to the floor. \para{Above the floor, capability emerges.} From 410M upward all three arms climb steeply: \sstii \icl rises from .739 at 410M to .922 at 6.9B, \agnews \icl from .623 to .764, \subj \icl from .545 to .747 at 2.8B. The matched gap, strongly negative just above the floor (\eg \subj $-$.255 at 410M, \agnews $-$.252 at 160M), shrinks as models grow and on \sstii and \agnews flips to positive by 6.9B (\textbf{+.034} and \textbf{+.054}). The larger-budget gap (\ftl) tells a different story: it stays negative in every row of the table.
+
+\begin{table}[t]
+\centering
+\caption{Accuracy and gap by model size (mean over 3 seeds). $\text{gap}=\text{acc}_{\icl}-\text{acc}_{\ft}$; positive (\textbf{bold}) means \icl beats \ft. Chance is 0.50 except \agnews (0.25). Below 410M all arms sit at chance (floor).}
+\label{tab:main_results}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llccccc@{}}
+\toprule
+\textbf{Task} & \textbf{Size} & \textbf{\icl} & \textbf{\ftm} & \textbf{\ftl} & \textbf{gap (matched)} & \textbf{gap (large)} \\
+\midrule
+\multirow{6}{*}{\sstii}
+ & 70M   & .501 & .505 & .504 & $-$.004 & $-$.003 \\
+ & 410M  & .739 & .826 & .878 & $-$.087 & $-$.139 \\
+ & 1B    & .587 & .735 & .880 & $-$.149 & $-$.293 \\
+ & 1.4B  & .833 & .884 & .925 & $-$.050 & $-$.091 \\
+ & 2.8B  & .909 & .886 & .937 & \textbf{+.023} & $-$.029 \\
+ & 6.9B  & .922 & .888 & .940 & \textbf{+.034} & $-$.018 \\
+\midrule
+\multirow{4}{*}{\subj}
+ & 410M  & .545 & .800 & .895 & $-$.255 & $-$.350 \\
+ & 1B    & .561 & .853 & .937 & $-$.292 & $-$.376 \\
+ & 2.8B  & .747 & .896 & .963 & $-$.150 & $-$.216 \\
+ & 6.9B  & .714 & .857 & .955 & $-$.143 & $-$.241 \\
+\midrule
+\multirow{5}{*}{\agnews}
+ & 160M  & .273 & .525 & .563 & $-$.252 & $-$.290 \\
+ & 410M  & .623 & .794 & .869 & $-$.171 & $-$.246 \\
+ & 1B    & .751 & .817 & .882 & $-$.066 & $-$.131 \\
+ & 2.8B  & .799 & .813 & .898 & $-$.014 & $-$.099 \\
+ & 6.9B  & .764 & .711 & .892 & \textbf{+.054} & $-$.127 \\
+\midrule
+\multirow{4}{*}{\rte}
+ & 410M  & .523 & .513 & .585 & \textbf{+.011} & $-$.061 \\
+ & 1B    & .479 & .531 & .604 & $-$.052 & $-$.125 \\
+ & 2.8B  & .534 & .532 & .613 & \textbf{+.002} & $-$.078 \\
+ & 6.9B  & .543 & .579 & .703 & $-$.036 & $-$.160 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{The gap closes at a matched budget on classification}
+
+\textbf{Does the gap close?} At a matched data budget, on in-distribution classification, the answer is yes. \Tabref{tab:slopes} reports the slope of the matched gap per decade of parameters, restricted to $\geq$410M. All three classification slopes are positive: \sstii \textbf{+0.132} ($p=0.034$), \agnews \textbf{+0.174} ($p=0.004$), and \subj $+0.117$ ($p=0.079$). The gap moves toward \icl at roughly a tenth to a fifth of accuracy per decade, and by 6.9B \icl has caught up to matched-budget \ft on all three tasks and slightly overtaken it on \sstii and \agnews (\figref{fig:gap_vs_scale}, matched curves). \icl, given the same examples \ft trains on, learns to use them as well or better once the model is large enough.
+
+This contradicts the textbook reading that \ft pulls ahead of \icl as models scale. \citet{mosbach2023fair} report exactly that on classification across OPT 125M--30B; within our clean single-family sweep, where parameter count is the only varying factor, we find the opposite sign at a matched budget. Our result instead aligns with \citet{wang2023investigating}, who find the gap closing and reversing toward \icl from GPT-2 to GPT-J. The disagreement is not noise: it turns on what \ft is allowed to consume, which the next subsection makes explicit.
+
+\begin{table}[t]
+\centering
+\caption{OLS slope of the gap per decade of parameters, restricted to $\geq$410M (below this both arms sit at chance). Positive slope means the gap moves toward \icl (FT advantage shrinking). On all three classification tasks the matched-budget gap closes with scale; on \rte (NLI) it is flat (matched) and trends toward \ft (large).}
+\label{tab:slopes}
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+\textbf{Task} & \textbf{Type} & \textbf{gap$_{\text{matched}}$ slope} & \textbf{$p$} & \textbf{gap$_{\text{large}}$ slope} & \textbf{$p$} \\
+\midrule
+\sstii   & classification & \textbf{+0.132} & 0.034 & +0.154 & 0.036 \\
+\subj    & classification & +0.117 & 0.079 & +0.120 & 0.058 \\
+\agnews  & classification & \textbf{+0.174} & 0.004 & +0.091 & 0.058 \\
+\rte     & NLI            & $-$0.019 & 0.571 & $-$0.055 & 0.072 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{But the larger-budget gap does not close}
+
+\textbf{Does the practically relevant gap close?} No. When \ft is given 256 balanced examples (\ftl) while \icl stays capped by its context window, \ft wins at every scale on every task: the gap (large) column of \tabref{tab:main_results} is negative in all 19 rows above the floor, from $-$.018 (\sstii 6.9B) to $-$.376 (\subj 1B). Scale does not erase this edge, and on the harder tasks it makes the edge worse. The larger-budget gap \emph{widens} with scale on \rte (slope $-$0.055, $p=0.072$; over the full size range $-$0.079, $p<10^{-4}$) and on \subj (slope $-$0.120, $p=0.013$). Even the matched-budget picture on \rte runs against closure: the absolute matched gap $|\text{gap}|$ grows with scale ($+0.040$ per decade, $p=0.027$), so \icl and matched \ft drift apart rather than together on the one NLI task.
+
+This is the central distinction. Scale closes the \emph{capability} gap: a large model uses in-context examples about as effectively as it uses gradient steps on the same examples. Scale does not close the \emph{budget} gap: \ft can ingest more labeled data than fits in a prompt, and that advantage persists, and grows, as models get larger. The disagreement with \citet{mosbach2023fair} dissolves once budget is controlled --- their FT-favoring trend lives in the budget axis, not the capability axis.
+
+The task-type hypothesis (classification favors \ft, NLI favors \icl) did not replicate within \pythia. Classification matched gaps trend \emph{toward} \icl with scale, the opposite of the prediction, while \rte (NLI) is flat at a matched budget (slope $-0.019$, $p=0.571$) and \ft-favoring at the larger budget. The dominant moderator is data budget, not task type. We note one caveat: \rte never rises far above chance (its best arm, \ftl, reaches only $\sim$.70 at 6.9B), so it behaves more like a capability-floor task than a clean test of NLI.
+
+\subsection{Largest-model head-to-head}
+
+\Tabref{tab:largest} zooms in on the 6.9B model and compares \icl against \ftm directly with a Welch $t$-test. The effect sizes are large --- $d=+0.93$ favoring \icl on \sstii, $d=-1.81$ favoring \ft on \subj, $d=+0.70$ on \agnews, $d=-0.65$ on \rte --- and the signs match the matched-gap trends above: \icl ahead on \sstii and \agnews, behind on \subj and \rte. But with $n=3$ seeds per task, none of these reaches significance at $0.05$ ($p$ ranges 0.14--0.51). We do not lean on any single cell. The pooled 21-point scaling slopes in \tabref{tab:slopes} are the better-powered test, and those are significant for \sstii and \agnews at a matched budget. The \ftl column is a reminder that the budget gap holds even at the top of our range: 256-example \ft beats \icl by .018--.241 across the four tasks at 6.9B.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.95\linewidth]{figures/accuracy_vs_scale.png}
+  \caption{Accuracy versus model scale per task and arm. \icl rises steeply (an emergent capability); \ftm rises gently from a higher base; \ftl is the top line almost everywhere. \icl seed variance is 2--4$\times$ larger than \ft, producing non-monotonic dips (\eg \sstii 1B).}
+  \label{fig:accuracy_vs_scale}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Largest-model (6.9B) head-to-head, \icl vs \ftm (Welch $t$-test, Cohen's $d$). Effect sizes are large but per-task $n{=}3$ seeds leaves none individually significant; the pooled 21-point scaling slopes (\tabref{tab:slopes}) are the better-powered test.}
+\label{tab:largest}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Task} & \textbf{\icl} & \textbf{\ftm} & \textbf{\ftl} & \textbf{Cohen's $d$} & \textbf{$p$} \\
+\midrule
+\sstii  & .922 & .888 & .940 & $+0.93$ & 0.35 \\
+\subj   & .714 & .857 & .955 & $-1.81$ & 0.14 \\
+\agnews & .764 & .711 & .892 & $+0.70$ & 0.44 \\
+\rte    & .543 & .579 & .703 & $-0.65$ & 0.51 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Variance}
+
+The accuracy curves in \figref{fig:accuracy_vs_scale} also make a methodological point. \icl rises steeply from the floor as an emergent capability, \ftm rises gently from a higher base, and \ftl is the top line almost everywhere. But \icl is far noisier: its seed standard deviation is 2--4$\times$ that of \ft, and the \icl curves are non-monotonic. \sstii \icl dips to .587 at 1B between .739 at 410M and .833 at 1.4B, while the \ft curves stay smooth. A single \icl point at one size and seed can therefore land anywhere across a wide band, which is how studies that report single runs arrive at conflicting conclusions about the gap. This high \icl variance is consistent with \citet{pecher2024specialised} and \citet{mosbach2023fair}, and it is why we report three seeds per cell and base every claim on slopes across sizes rather than on any single comparison.

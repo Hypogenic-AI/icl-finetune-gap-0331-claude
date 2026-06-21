@@ -1,0 +1,31 @@
+{
+  "model": "EleutherAI/pythia-410m",
+  "short": "pythia-410m",
+  "task": "subj",
+  "seed": 2,
+  "n_classes": 2,
+  "n_shot_icl": 16,
+  "n_ft_matched": 16,
+  "n_ft_large": 256,
+  "eval_n": 350,
+  "kind": "classification",
+  "arms": {
+    "icl": {
+      "acc": 0.6142857142857143,
+      "macro_f1": 0.5599370407279433
+    },
+    "ft_matched": {
+      "acc": 0.8285714285714286,
+      "macro_f1": 0.8269382911392404,
+      "final_loss": 4.394230927573517e-05
+    },
+    "ft_large": {
+      "acc": 0.8885714285714286,
+      "macro_f1": 0.8885486834047764,
+      "final_loss": 0.047614164650440216
+    }
+  },
+  "runtime_sec": 31.3,
+  "gap_matched": -0.2142857142857143,
+  "gap_large": -0.27428571428571424
+}

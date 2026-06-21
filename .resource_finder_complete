@@ -1,0 +1,9 @@
+Resource finding phase completed successfully.
+Timestamp: 2026-06-21T22:10:17+00:00
+Research topic: Does the ICL-finetuning gap close with scale?
+Papers downloaded: 15 (14 deep-read with structured notes in papers/structured_notes.json)
+Datasets downloaded: 4 (sst2, rte, ag_news, subj)
+Repositories cloned: 1 (formallm)
+Deliverables: literature_review.md, resources.md, papers/README.md, datasets/README.md, code/README.md
+Environment: isolated .venv (uv); deps in pyproject.toml + uv pip (pypdf, requests, arxiv, httpx, datasets, pandas)
+Note for experiment runner: install torch + transformers in .venv for the Pythia scale sweep; HF datasets cached under datasets/.hf_cache (gitignored).
